@@ -8,7 +8,7 @@
         "description": "触发昵称",
         "type": "string",
         "default": "",
-        "hint": "留空不启用昵称指令，不影响原有 @ 或 / 指令。填写如小岁后，可附图或引用图片发送“小岁找鸡”“小岁找本”“小岁搜图”，昵称与指令之间可加空格。仅完整匹配当前消息，沿用各功能白名单、开关与冷却。"
+        "hint": "留空不启用昵称指令，不影响原有 @ 或 / 指令。填写如小岁后，可附图或引用图片发送“小岁找鸡”“小岁找本”“小岁搜图”“小岁找片”“小岁找片”，昵称与指令之间可加空格。仅完整匹配当前消息，沿用各功能白名单、开关与冷却。"
       },
       "whitelist": {
         "description": "会话白名单",
@@ -20,7 +20,7 @@
         "description": "单用户冷却（秒）",
         "type": "int",
         "default": 30,
-        "hint": "控制找本、搜图和搜本的冷却；找鸡使用独立冷却。设为 0 可关闭。"
+        "hint": "控制找本、搜图和搜本的冷却；找鸡、找片各自使用独立冷却。设为 0 可关闭。"
       },
       "max_pending_tasks": {
         "description": "最大待处理任务数",
@@ -330,6 +330,71 @@
         "type": "int",
         "default": 60,
         "hint": "10～180 秒，独立于搜索超时；每次找鸡最多调用模型一次，不调用工具、不带聊天记录。"
+      }
+    }
+  },
+  "findvideo": {
+    "description": "找片（影视识别）",
+    "type": "object",
+    "hint": "单图独立查询；配置凭据后开启。获取指引：docs/GROK.md。",
+    "items": {
+      "findvideo_enabled": {
+        "description": "启用找片",
+        "type": "bool",
+        "default": false,
+        "hint": "识别电影、电视剧或动画截图，每次独立查询，不使用 AstrBot LLM。按 docs/GROK.md 填写登录参数后开启。"
+      },
+      "grok_cookie": {
+        "description": "Grok 登录 Cookie",
+        "type": "string",
+        "default": "",
+        "hint": "浏览器登录 grok.com → F12 网络 → 刷新 → 已登录请求 → 请求标头 Cookie。复制整行值，必须含 sso；不要填完整 cURL。详见 docs/GROK.md。",
+        "secret": true
+      },
+      "grok_user_agent": {
+        "description": "Grok 浏览器 User-Agent",
+        "type": "string",
+        "default": "",
+        "hint": "从上述同一请求的请求标头复制 User-Agent 完整值；与 Cookie 保持同一登录环境。"
+      },
+      "grok_proxy": {
+        "description": "Grok 代理地址（可选）",
+        "type": "string",
+        "default": "",
+        "hint": "HTTP/HTTPS 代理，如 http://127.0.0.1:10808，使用 AstrBot 机器实际端口；上传和 WebSocket 共用。留空不读取环境代理，TUN 仍生效。",
+        "secret": true
+      },
+      "findvideo_timeout_seconds": {
+        "description": "查询总超时（秒）",
+        "type": "int",
+        "default": 180,
+        "hint": "包含排队、取图、上传、生成与发送；超时取消，不返回半截回答。",
+        "min": 30,
+        "max": 600
+      },
+      "findvideo_cooldown_seconds": {
+        "description": "单用户冷却（秒）",
+        "type": "int",
+        "default": 10,
+        "hint": "独立于其他功能；0 表示不限制。",
+        "min": 0,
+        "max": 600
+      },
+      "findvideo_max_concurrency": {
+        "description": "最大并发查询数",
+        "type": "int",
+        "default": 1,
+        "hint": "同一 Grok 账号建议保持 1，避免限流。",
+        "min": 1,
+        "max": 3
+      },
+      "findvideo_max_pending_tasks": {
+        "description": "最大待处理任务数",
+        "type": "int",
+        "default": 5,
+        "hint": "包含正在执行的找片任务，队列满时直接提示忙碌。",
+        "min": 1,
+        "max": 20
       }
     }
   },
@@ -706,7 +771,7 @@
     "description": "搜图与通用｜单用户冷却（秒）",
     "type": "int",
     "default": null,
-    "hint": "控制找本、搜图和搜本的冷却；找鸡使用独立冷却。设为 0 可关闭。",
+    "hint": "控制找本、搜图和搜本的冷却；找鸡、找片各自使用独立冷却。设为 0 可关闭。",
     "invisible": true
   },
   "max_pending_tasks": {
@@ -1293,6 +1358,72 @@
     "min": 30,
     "max": 3600,
     "hint": "找本和搜本匹配成功后，原查询者须在当前会话此时限内回复“下载”。从询问发送完成后计时；与下载任务超时独立。范围 30–3600 秒。",
+    "invisible": true
+  },
+  "findvideo_enabled": {
+    "description": "启用找片",
+    "type": "bool",
+    "default": null,
+    "hint": "识别电影、电视剧或动画截图，每次独立查询，不使用 AstrBot LLM。按 docs/GROK.md 填写登录参数后开启。",
+    "invisible": true
+  },
+  "grok_cookie": {
+    "description": "Grok 登录 Cookie",
+    "type": "string",
+    "default": null,
+    "hint": "浏览器登录 grok.com → F12 网络 → 刷新 → 已登录请求 → 请求标头 Cookie。复制整行值，必须含 sso；不要填完整 cURL。详见 docs/GROK.md。",
+    "secret": true,
+    "invisible": true
+  },
+  "grok_user_agent": {
+    "description": "Grok 浏览器 User-Agent",
+    "type": "string",
+    "default": null,
+    "hint": "从上述同一请求的请求标头复制 User-Agent 完整值；与 Cookie 保持同一登录环境。",
+    "invisible": true
+  },
+  "grok_proxy": {
+    "description": "Grok 代理地址（可选）",
+    "type": "string",
+    "default": null,
+    "hint": "HTTP/HTTPS 代理，如 http://127.0.0.1:10808，使用 AstrBot 机器实际端口；上传和 WebSocket 共用。留空不读取环境代理，TUN 仍生效。",
+    "secret": true,
+    "invisible": true
+  },
+  "findvideo_timeout_seconds": {
+    "description": "查询总超时（秒）",
+    "type": "int",
+    "default": null,
+    "hint": "包含排队、取图、上传、生成与发送；超时取消，不返回半截回答。",
+    "min": 30,
+    "max": 600,
+    "invisible": true
+  },
+  "findvideo_cooldown_seconds": {
+    "description": "单用户冷却（秒）",
+    "type": "int",
+    "default": null,
+    "hint": "独立于其他功能；0 表示不限制。",
+    "min": 0,
+    "max": 600,
+    "invisible": true
+  },
+  "findvideo_max_concurrency": {
+    "description": "最大并发查询数",
+    "type": "int",
+    "default": null,
+    "hint": "同一 Grok 账号建议保持 1，避免限流。",
+    "min": 1,
+    "max": 3,
+    "invisible": true
+  },
+  "findvideo_max_pending_tasks": {
+    "description": "最大待处理任务数",
+    "type": "int",
+    "default": null,
+    "hint": "包含正在执行的找片任务，队列满时直接提示忙碌。",
+    "min": 1,
+    "max": 20,
     "invisible": true
   }
 }

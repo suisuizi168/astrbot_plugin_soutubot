@@ -58,6 +58,8 @@ class Star:
 
 
 class Filter:
+    on_llm_request = staticmethod(lambda **kwargs: lambda function: function)
+
     class CustomFilter:
         pass
 

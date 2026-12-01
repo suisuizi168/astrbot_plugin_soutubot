@@ -22,3 +22,7 @@ LLM 工具入口和 NH 下载流程参考了 [sharmanOwO/astrbot_search_download
 JM 下载使用 [JMComic-Crawler-Python](https://github.com/hect0x7/JMComic-Crawler-Python)，PDF 处理使用 img2pdf、pikepdf 与 Pillow。完整依赖及版本约束见 [requirements.txt](requirements.txt)。
 
 运行依赖由安装环境单独安装，各依赖遵循自身许可；插件源码 ZIP 不打包这些依赖的二进制文件。本项目自身的许可见 [LICENSE](LICENSE)。
+
+## Grok 协议流程参考
+
+找片模块由本插件自行编写。HTTP 图片上传与 WebSocket 消息格式参考公开项目 [anojndr/grok.com-to-openai](https://github.com/anojndr/grok.com-to-openai) 的固定提交 `94cc5032145ced94027602e09816e5d563271eb7`，以及本机验证结果。未纳入该项目源文件、类或函数实现，不将其许可证推定为本插件的 MIT。运行依赖为 curl_cffi（MIT）及 websockets（BSD-3-Clause），由包管理器安装并保留各自许可证。

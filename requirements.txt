@@ -4,3 +4,5 @@ jmcomic>=2.7.7,<3
 opencc-python-reimplemented>=0.1.7,<0.2
 img2pdf>=0.5,<0.7
 pikepdf>=9,<11
+websockets>=15.0.1,<18
+curl_cffi>=0.14.0,<0.18

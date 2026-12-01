@@ -42,7 +42,7 @@ class FilterTests(unittest.TestCase):
         nickname.NicknameCommandFilter.unbind(self.owner)
 
     def test_exact_commands_with_spaces_images_or_replies(self):
-        for command in ("找鸡", "找本", "搜图"):
+        for command in ("找鸡", "找本", "搜图", "找片"):
             for space in ("", " ", "\u3000"):
                 for quoted in (False, True):
                     event = event_for(f" 小岁{space}{command} ", quoted)
@@ -174,7 +174,7 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
                 )
 
     async def test_whitelist_and_switches_apply_to_all_nickname_entries(self):
-        for command in ("找鸡", "找本", "搜图"):
+        for command in ("找鸡", "找本", "搜图", "找片"):
             event = event_for("小岁" + command)
             self.assertTrue(self.rule.filter(event, {}))
             self.plugin._policy.whitelist = frozenset({"other-group"})

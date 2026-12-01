@@ -50,12 +50,13 @@ class LayoutTests(unittest.TestCase):
                 "book_search",
                 "image_search",
                 "findchicken",
+                "findvideo",
                 "jm",
                 "nh",
                 "pdf",
             ],
         )
-        self.assertEqual(len(layout.leaf_paths()), 83)
+        self.assertEqual(len(layout.leaf_paths()), 91)
         for key, path in layout.leaf_paths().items():
             spec = visible_spec(path)
             if key == "trigger_nickname":

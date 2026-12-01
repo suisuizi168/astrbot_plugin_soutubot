@@ -7,3 +7,5 @@ htmlcov/
 .idea/
 .vscode/
 data/
+cookies*.txt
+user-agent.txt

@@ -2,9 +2,9 @@
 
 [返回 README](../README.md) · [模块与验证](DEVELOPMENT.md)
 
-适用版本：**4.6.1**。插件共 83 项功能配置，默认值以仓库中的 `_conf_schema.json` 为准；新默认值不会覆盖已保存的配置。请在 AstrBot 插件配置页修改。
+适用版本：**4.7.0**。插件共 91 项功能配置，默认值以仓库中的 `_conf_schema.json` 为准；新默认值不会覆盖已保存的配置。请在 AstrBot 插件配置页修改。
 
-`general.trigger_nickname`（通用设置 → 触发昵称）默认 `""`，留空不启用昵称指令。填写如 `小岁` 后，附图或引用图片发送 `小岁找鸡`、`小岁找本`、`小岁搜图` 即可调用对应功能；允许昵称后加空格，仅完整匹配当前消息，保留原有权限、开关和冷却。它只服务本插件，不修改 AstrBot 的全局唤醒词，不调用 LLM 解析指令。
+`general.trigger_nickname`（通用设置 → 触发昵称）默认 `""`，留空不启用昵称指令。填写如 `小岁` 后，附图或引用图片发送 `小岁找鸡`、`小岁找本`、`小岁搜图`、`小岁找片` 即可调用对应功能；允许昵称后加空格，仅完整匹配当前消息，保留原有权限、开关和冷却。它只服务本插件，不修改 AstrBot 的全局唤醒词，不调用 LLM 解析指令。
 
 ## 开关关系
 
@@ -170,4 +170,8 @@ PDF 字段名保持不变，只调整配置页顺序与说明。4.4.4 起使用�
 
 ### 4.4.4 原生配置分区
 
-顶层为 general（通用）、book_search（找本）、image_search（搜图，含共享 Google Lens）、findchicken（找鸡）、jm、nh、pdf。JM 下有 search、llm、download 子区域；PDF 下有 jm、nh，设置各自独立。表内字段名继续保留，所在路径改变；例如作者模型位于 `findchicken.findchicken_llm_provider`，Google 密钥位于 `image_search.google_lens_api_key`，JM PDF 密码位于 `pdf.jm.jm_pdf_fixed_password`。升级会迁移原平铺值、清空隐藏兼容占位并标记迁移完成；随后仅以分区里的值为准。
+顶层为 general（通用）、book_search（找本）、image_search（搜图，含共享 Google Lens）、findchicken（找鸡）、findvideo（找片）、jm、nh、pdf。JM 下有 search、llm、download 子区域；PDF 下有 jm、nh，设置各自独立。表内字段名继续保留，所在路径改变；例如作者模型位于 `findchicken.findchicken_llm_provider`，Google 密钥位于 `image_search.google_lens_api_key`，JM PDF 密码位于 `pdf.jm.jm_pdf_fixed_password`。升级会迁移原平铺值、清空隐藏兼容占位并标记迁移完成；随后仅以分区里的值为准。
+
+## 找片（影视识别）
+
+新增独立 `findvideo` 配置分组，默认关闭。八项设置的默认值、登录参数获取与安装步骤见 [Grok 找片配置](GROK.md)。

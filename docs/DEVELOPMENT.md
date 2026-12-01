@@ -64,3 +64,7 @@ python -m unittest discover -s tests -v
 发布前检查 ZIP 元数据与源码版本一致、相对文档链接有效、必要模块齐全，并运行测试与差异检查。源码包不包含依赖 wheel；安装依赖仍由 AstrBot 或部署环境完成。
 
 帮助由 `help_text.py` 按当前触发昵称生成；确认时限仅在实际下载询问中展示，入口为 `/搜图帮助`，兼容旧 JM 帮助别名。确认记录在发送失败时清除、消费时同步弹出，过期、其他用户或其他会话不能触发；热重载后待确认记录清空。
+
+## 找片模块
+
+`findvideo_workflow.py` 管理独立任务、唤醒、图片与发送；`findvideo_client.py` 校验配置和汇总结果；`grok_transport.py` 是本插件编写的最小单图上传与 WebSocket 状态机；`findvideo_prompt.txt` 为用户确认提示词。没有上游源码加载、全局导入路径修改或外部服务。网络依赖延迟导入，安装于 requirements.txt。测试不得使用真实 Cookie 作为 fixture，不得记录真实图片或识别结果。

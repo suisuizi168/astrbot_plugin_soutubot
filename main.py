@@ -22,6 +22,8 @@ from .multi_search import MultiSearchService
 from .google_lens_client import GoogleLensClient
 from .findchicken_client import FindChickenClient
 from .findchicken_workflow import FindChickenReplyFilter, FindChickenWorkflow
+from .findvideo_workflow import FindVideoReplyFilter, FindVideoWorkflow
+from .character_recognition import CharacterRecognitionWorkflow
 
 
 from .workflow_common import JmDownloadReplyFilter, _bounded_int, _bounded_float, _string_list
@@ -30,7 +32,7 @@ from .search_workflow import SearchWorkflow
 from .download_workflow import DownloadWorkflow
 from .download_commands import ExplicitDownloadFilter, parse_download_command
 
-class Main(FindChickenWorkflow, SearchWorkflow, JmWorkflow, DownloadWorkflow, Star):
+class Main(CharacterRecognitionWorkflow, FindVideoWorkflow, FindChickenWorkflow, SearchWorkflow, JmWorkflow, DownloadWorkflow, Star):
     """通过搜图Bot酱查询当前消息或引用消息中的图片。"""
 
     def __init__(self, context: Context, config: AstrBotConfig | None = None) -> None:
@@ -44,6 +46,7 @@ class Main(FindChickenWorkflow, SearchWorkflow, JmWorkflow, DownloadWorkflow, St
         self._cooldown = CooldownManager(
             _bounded_int(self.config.get("cooldown_seconds"), 30, 0, 3600)
         )
+        self._init_character_recognition()
         self._timeout = _bounded_int(
             self.config.get("timeout_seconds"), 300, 10, 600
         )
@@ -168,6 +171,7 @@ class Main(FindChickenWorkflow, SearchWorkflow, JmWorkflow, DownloadWorkflow, St
         )
         self._findchicken_tasks: set[asyncio.Task] = set()
         self._findchicken_semaphore = asyncio.Semaphore(2)
+        self._init_findvideo()
         self._nh_download_service = NhDownloadService(NhDownloadSettings(
             root_dir=download_root.parent / "nh",
             timeout_seconds=_bounded_int(self.config.get("nh_download_timeout_seconds"), 600, 60, 3600),
@@ -246,6 +250,30 @@ class Main(FindChickenWorkflow, SearchWorkflow, JmWorkflow, DownloadWorkflow, St
         async for result in self._start_findchicken(event):
             yield result
 
+    @filter.command("找片")
+    async def findvideo_command(self, event: AstrMessageEvent):
+        """Identify one attached or quoted film/TV frame in a fresh session."""
+        async for result in self._start_findvideo(event):
+            yield result
+
+    @filter.custom_filter(FindVideoReplyFilter, priority=100)
+    async def findvideo_quoted_command(self, event: AstrMessageEvent):
+        async for result in self._start_findvideo(event):
+            yield result
+
+    @filter.on_llm_request(priority=-10000)
+    async def scope_character_tool(self, event: AstrMessageEvent, req):
+        await self._scope_character_images(event, req)
+
+    @filter.llm_tool(name="identify_image_character")
+    async def identify_image_character(self, event: AstrMessageEvent, image_ref: str = ""):
+        """当画面或已有描述显示目标是二次元动漫、二次元游戏或 Galgame 角色，且知道身份有助于理解提问、指代或角色梗时调用。真人、真人 Cosplay、风景、普通物品以及只聊画风构图时跳过。结果是视觉候选，低置信不可当作事实；自然接话，无需播报识别过程。用户纠正优先。
+
+        Args:
+            image_ref(string): 本轮给出的图片编号，如 current:2、quoted:1 或上下文附图 context:3。只有一个目标时可省略。
+        """
+        return await self._character_tool_result(event, image_ref)
+
     @filter.command("搜图")
     async def search_image_command(self, event: AstrMessageEvent):
         """直接查询已开启的多引擎，只展示图片来源，不下载作品。"""
@@ -258,6 +286,8 @@ class Main(FindChickenWorkflow, SearchWorkflow, JmWorkflow, DownloadWorkflow, St
         command = getattr(event, "_soutubot_nickname_command", None)
         if command == "找鸡":
             operation = self._start_findchicken(event)
+        elif command == "找片":
+            operation = self._start_findvideo(event)
         elif command in ("找本", "搜图"):
             operation = self._start_image_search(event, multi_only=command == "搜图")
         else:
@@ -595,6 +625,8 @@ class Main(FindChickenWorkflow, SearchWorkflow, JmWorkflow, DownloadWorkflow, St
 
     async def terminate(self) -> None:
         self._closing = True
+        await self._close_character_recognition()
+        await self._close_findvideo()
         NicknameCommandFilter.unbind(getattr(self, "_nickname_trigger_token", None))
         chicken_tasks = tuple(self._findchicken_tasks)
         for task in chicken_tasks:

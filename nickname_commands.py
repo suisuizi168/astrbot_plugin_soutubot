@@ -12,7 +12,7 @@ def parse_nickname_command(text: str, nickname: str) -> str | None:
     nickname = nickname.strip()
     if not nickname:
         return None
-    match = re.fullmatch(re.escape(nickname) + r"\s*(找鸡|找本|搜图)", text.strip())
+    match = re.fullmatch(re.escape(nickname) + r"\s*(找鸡|找本|搜图|找片)", text.strip())
     return match.group(1) if match else None
 
 
